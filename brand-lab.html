@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Brand Lab — Humanity Sets the Pace (prototype)</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#080E1C">
+  <link rel="icon" href="assets/logos/e-favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script>document.documentElement.classList.add('js');</script>
+</head>
+<body class="lab">
+<a class="skip-link" href="#main">Skip to content</a>
+
+<header class="site-header is-scrolled">
+  <a class="brand" href="index.html"><span class="brand__text">Humanity Sets the Pace <span class="mono" style="font-weight:400;opacity:.7">/ brand lab</span></span></a>
+  <nav class="site-nav" aria-label="Brand lab">
+    <ul>
+      <li><a href="#logos">Logos</a></li>
+      <li><a href="#palettes">Palettes</a></li>
+      <li><a href="#type">Type</a></li>
+      <li><a href="#formations">Formations</a></li>
+    </ul>
+    <a class="btn btn--primary" id="preview-link" href="index.html">Preview homepage</a>
+  </nav>
+</header>
+
+<main id="main">
+  <section class="section section--dark lab-intro">
+    <div class="section__inner">
+      <p class="eyebrow" style="color:var(--accent-on-dark)">Local exploration · not for publication</p>
+      <h1>Brand lab</h1>
+      <p class="lab-lede">Compare seven logo concepts, four palettes, four type pairings and the nine particle formations. <strong>No logo has been chosen.</strong> Your choices here only change this page and the homepage preview link. Nothing is saved.</p>
+      <div class="lab-toolbar" role="group" aria-label="Global settings">
+        <label>Palette <select id="sel-palette"><option value="planetary">Planetary (default)</option><option value="dawn">Dawn</option><option value="aurora">Aurora</option><option value="signal">Signal</option></select></label>
+        <label>Type <select id="sel-type"><option value="grotesk">Space Grotesk + Inter</option><option value="noto">Space Grotesk + Noto Sans</option><option value="inter">Inter only</option><option value="plex">Plex Mono + Inter</option></select></label>
+        <label>Logo for preview <select id="sel-logo"></select></label>
+      </div>
+    </div>
+  </section>
+
+  <!-- Logos -->
+  <section class="section on-light" id="logos" aria-labelledby="h-logos">
+    <div class="section__inner">
+      <div class="section__head">
+        <p class="eyebrow">A–G · Seven candidates</p>
+        <h2 id="h-logos">Logo concepts</h2>
+        <p>Pick a concept to see its full system: primary mark, horizontal and stacked wordmarks, dark, light and monochrome versions, and favicon tests at real pixel sizes.</p>
+      </div>
+      <div class="logo-grid" id="logo-grid" role="radiogroup" aria-label="Logo concept"></div>
+      <article class="logo-detail" id="logo-detail" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <!-- Palettes -->
+  <section class="section on-light" id="palettes" aria-labelledby="h-pal" style="border-top:1px solid var(--rule-on-light)">
+    <div class="section__inner">
+      <div class="section__head">
+        <p class="eyebrow">Colour</p>
+        <h2 id="h-pal">Palettes</h2>
+        <p>Each palette sets the six particle identity colours and the dark ground. Text roles stay fixed so contrast holds. Contrast ratios are calculated live (WCAG 2.2: 4.5:1 for body text, 3:1 for large text and graphics).</p>
+      </div>
+      <div class="palette-grid" id="palette-grid"></div>
+      <h3 style="margin-top:var(--space-7)">Text contrast checks</h3>
+      <table class="status-table contrast-table" id="contrast-table"><thead><tr><th scope="col">Pair</th><th scope="col">Sample</th><th scope="col">Ratio</th><th scope="col">Result</th></tr></thead><tbody></tbody></table>
+    </div>
+  </section>
+
+  <!-- Type -->
+  <section class="section on-light" id="type" aria-labelledby="h-type" style="border-top:1px solid var(--rule-on-light)">
+    <div class="section__inner">
+      <div class="section__head">
+        <p class="eyebrow">Typography</p>
+        <h2 id="h-type">Type pairings</h2>
+        <p>All four families are open source (SIL OFL) and self-hosted, with no font service at runtime. Only the Latin subsets are bundled. Global language support would need Noto’s other scripts. See BRAND_GUIDELINES.md.</p>
+      </div>
+      <div class="type-grid" id="type-grid"></div>
+    </div>
+  </section>
+
+  <!-- Formations -->
+  <section class="section section--dark" id="formations" aria-labelledby="h-form">
+    <div class="section__inner">
+      <div class="section__head">
+        <p class="eyebrow">1,000 persistent particles</p>
+        <h2 id="h-form">Particle formations</h2>
+        <p>The same 1,000 particles, each with a fixed colour and size, move between formations. The particles are illustrative and never stand for real participants or data.</p>
+      </div>
+      <div class="formation-lab">
+        <div class="formation-lab__canvas"><canvas id="lab-field" aria-label="Particle formation preview" role="img"></canvas></div>
+        <div class="formation-lab__side">
+          <div class="formation-buttons" id="formation-buttons" role="group" aria-label="Choose formation"></div>
+          <div class="btn-row" style="margin-top:var(--space-4)">
+            <button class="ctrl" type="button" id="lab-pause" aria-pressed="false">Pause motion</button>
+            <button class="ctrl" type="button" id="lab-cycle" aria-pressed="false">Auto-cycle</button>
+            <button class="ctrl" type="button" id="lab-export">Download SVG of this formation</button>
+          </div>
+          <p class="mono lab-small" id="formation-meaning"></p>
+          <p class="lab-small">Static SVG fallbacks are in <code>assets/illustrations/</code>: <span id="static-links"></span></p>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="site-footer__inner">
+    <div class="site-footer__meta">
+      <p><span class="prototype-flag">Prototype</span>The brand lab is an internal comparison tool. Logo text in exported SVGs uses live fonts. Convert it to outlines before final production.</p>
+      <p><a href="index.html">Back to homepage</a></p>
+    </div>
+  </div>
+</footer>
+
+<script src="particles.js"></script>
+<script src="logos.js"></script>
+<script src="brand-lab.js"></script>
+</body>
+</html>
