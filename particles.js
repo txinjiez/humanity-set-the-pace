@@ -257,16 +257,17 @@
   };
 
   // 9. The words — sampled from type (browser only; falls back to unified).
-  var textCache = null;
+  var textCache = null, textSpacing = 0;
   F.text = {
-    label: '"Humanity Sets the Pace"', dynamic: true, dot: 1.3,
+    label: '"Humanity Sets the Pace"', dynamic: true, dot: 1.3, uniform: true,
+    spacing: function () { return textSpacing; },
     targets: function (ctx, out) {
       var pts = sampleText(ctx);
       if (!pts) return F.unified.targets(ctx, out);
       for (var i = 0; i < N; i++) {
         var w = identity.phase[i] * TAU + ctx.t * 0.8;
-        out[i * 3] = pts[i * 2] + Math.cos(w) * 0.004;
-        out[i * 3 + 1] = pts[i * 2 + 1] + Math.sin(w) * 0.004;
+        out[i * 3] = pts[i * 2] + Math.cos(w) * 0.0012;      // a faint shimmer, small enough to keep the strokes crisp
+        out[i * 3 + 1] = pts[i * 2 + 1] + Math.sin(w) * 0.0012;
         out[i * 3 + 2] = 0;
       }
     }
@@ -277,28 +278,42 @@
     var family = ctx.font || 'Space Grotesk, system-ui, sans-serif';
     var key = lines.join('|') + ctx.ax.toFixed(2) + ctx.ay.toFixed(2) + family;
     if (textCache && textCache.key === key) return textCache.pts;
-    var fs = 120, lh = fs * 1.02, W = 1100, Hh = Math.ceil(lh * lines.length + fs * 0.3);
+    var fs = 160, lh = fs * 1.0, W = 1400, Hh = Math.ceil(lh * lines.length + fs * 0.3);
     var c = document.createElement('canvas'); c.width = W; c.height = Hh;
     var g = c.getContext('2d'); if (!g) return null;
     g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'alphabetic';
     g.font = '700 ' + fs + 'px ' + family;
     for (var l = 0; l < lines.length; l++) g.fillText(lines[l], W / 2, fs * 0.95 + l * lh);
-    var data = g.getImageData(0, 0, W, Hh).data, cand = [], minX = W, maxX = 0, step = 3;
-    for (var y = 0; y < Hh; y += step) for (var x = 0; x < W; x += step) {
-      if (data[(y * W + x) * 4 + 3] > 140) { cand.push(x, y); if (x < minX) minX = x; if (x > maxX) maxX = x; }
+    var data = g.getImageData(0, 0, W, Hh).data;
+    function ink(x, y) { x = Math.round(x); y = Math.round(y); return x >= 0 && y >= 0 && x < W && y < Hh && data[(y * W + x) * 4 + 3] > 127; }
+    // Sample the letters on an even hex grid (not at random), with the spacing chosen so that
+    // just over N grid points land on the ink. Every particle gets its own point: the strokes read cleanly.
+    function grid(sp) {
+      var out = [], rh = sp * 0.866;
+      for (var r = 0, y = rh / 2; y < Hh; r++, y += rh) for (var x = (r % 2) * sp / 2; x < W; x += sp) if (ink(x, y)) out.push(x, y);
+      return out;
     }
-    if (cand.length < 40) return null;
-    var count = cand.length / 2, rng = mulberry32(42), order = [];
-    for (var o = 0; o < count; o++) order.push(o);
-    for (var s = count - 1; s > 0; s--) { var j = Math.floor(rng() * (s + 1)), tmp = order[s]; order[s] = order[j]; order[j] = tmp; }
-    var bw = maxX - minX, sc = Math.min((ctx.ax * 1.45) / bw, (ctx.ay * 1.6) / Hh), pts = new Float32Array(N * 2);
-    var picked = order.slice(0, Math.min(N, count));
+    var lo = 1.5, hi = 40, cand = null;
+    for (var it = 0; it < 28; it++) {
+      var mid = (lo + hi) / 2, gpts = grid(mid);
+      if (gpts.length / 2 >= N) { cand = gpts; lo = mid; } else hi = mid;
+    }
+    if (!cand) cand = grid(lo);
+    if (cand.length < 80) return null;
+    var count = cand.length / 2, minX = W, maxX = 0, minY = Hh, maxY = 0, picked = [];
+    for (var k = 0; k < N && k < count; k++) picked.push(Math.floor(k * count / Math.min(N, count)));   // drop extras evenly
+    for (var q = 0; q < picked.length; q++) {
+      var px = cand[picked[q] * 2], py = cand[picked[q] * 2 + 1];
+      if (px < minX) minX = px; if (px > maxX) maxX = px; if (py < minY) minY = py; if (py > maxY) maxY = py;
+    }
     picked.sort(function (a, b) { return cand[a * 2] - cand[b * 2]; }); // left→right sweep keeps identity ordering pleasant
+    var bw = maxX - minX, bh = maxY - minY, sc = Math.min((ctx.ax * 1.5) / bw, (ctx.ay * 1.3) / bh), pts = new Float32Array(N * 2);
     for (var i = 0; i < N; i++) {
       var id = picked[i % picked.length];
-      pts[i * 2] = (cand[id * 2] - (minX + bw / 2)) * sc + (i >= picked.length ? (hash(i, 41) - 0.5) * 0.01 : 0);
-      pts[i * 2 + 1] = (cand[id * 2 + 1] - Hh / 2) * sc;
+      pts[i * 2] = (cand[id * 2] - (minX + bw / 2)) * sc;
+      pts[i * 2 + 1] = (cand[id * 2 + 1] - (minY + bh / 2)) * sc;
     }
+    textSpacing = hi * sc;   // grid spacing in layout units, so the renderer can size dots to fill the strokes
     textCache = { key: key, pts: pts };
     return pts;
   }
@@ -326,7 +341,7 @@
     var availW = wide ? w * 0.5 : w * 0.92, availH = wide ? h * 0.8 : h * 0.5;
     var scale = Math.min(availW / 2.3, availH / 2.1);
     return {
-      cx: wide ? w * 0.68 : w * 0.5, cy: wide ? h * 0.5 : h * 0.34,
+      cx: wide ? w * 0.68 : w * 0.5, cy: wide ? h * 0.5 : h * 0.3,
       scale: scale, ax: availW / 2 / scale, ay: availH / 2 / scale
     };
   }
@@ -492,23 +507,29 @@
       this.sx[i] = x + this.ox[i]; this.sy[i] = y + this.oy[i]; this.ss[i] = s;
     }
     g.globalCompositeOperation = this.blend;
+    this._renderEdges(g);
+    this._render(g);
+    g.globalCompositeOperation = 'source-over';
+  };
 
-    // edges (network only), fading in once particles have arrived
+  // Network edges, fading in once particles have arrived.
+  ParticleField.prototype._renderEdges = function (g) {
     var f = F[this.name];
-    if (f.edges) {
-      var now = this.clock * 1000, w = this.reduced ? 1 : clamp(1 - (this.transitionEnd - now) / (this.duration * 0.6), 0, 1);
-      if (w > 0) {
-        var E = f.getEdges(this._ctx()), c = this.palette[1];
-        g.strokeStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (0.16 * w).toFixed(3) + ')';
-        g.lineWidth = 0.7;
-        g.beginPath();
-        for (var e = 0; e < E.length; e += 2) { g.moveTo(this.sx[E[e]], this.sy[E[e]]); g.lineTo(this.sx[E[e + 1]], this.sy[E[e + 1]]); }
-        g.stroke();
-      }
-    }
+    if (!f.edges) return;
+    var now = this.clock * 1000, w = this.reduced ? 1 : clamp(1 - (this.transitionEnd - now) / (this.duration * 0.6), 0, 1);
+    if (w <= 0) return;
+    var E = f.getEdges(this._ctx()), c = this.palette[1];
+    g.strokeStyle = 'rgba(' + c[0] + ',' + c[1] + ',' + c[2] + ',' + (0.16 * w).toFixed(3) + ')';
+    g.lineWidth = 0.7;
+    g.beginPath();
+    for (var e = 0; e < E.length; e += 2) { g.moveTo(this.sx[E[e]], this.sy[E[e]]); g.lineTo(this.sx[E[e + 1]], this.sy[E[e + 1]]); }
+    g.stroke();
+  };
 
-    // dots, batched by colour × depth bucket
-    var base = 1.5 * this.dotScale * (f.dot || 1);
+  // Dots, batched by colour × depth bucket. Subclasses (e.g. honeycomb.js) override this.
+  ParticleField.prototype._render = function (g) {
+    var f = F[this.name], base = 1.5 * this.dotScale * (f.dot || 1);
+    var sp = f.uniform && f.spacing ? f.spacing() * this.layout.scale : 0;   // lettering: dots sized to the grid
     for (var col = 0; col < 6; col++) for (var b = 0; b < 3; b++) {
       g.fillStyle = this.fills[col][b];
       g.beginPath();
@@ -517,13 +538,12 @@
         var depth = (this.ss[j] - 0.77) / 0.43 * this.alphaCur[j];        // ~0..1
         var bucket = depth < 0.32 ? 0 : depth < 0.5 ? 1 : 2;
         if (bucket !== b || this.alphaCur[j] < 0.03) continue;
-        var r = base * identity.size[j] * (0.55 + 0.6 * this.ss[j]);
+        var r = sp ? sp * 0.42 : base * identity.size[j] * (0.55 + 0.6 * this.ss[j]);
         g.moveTo(this.sx[j] + r, this.sy[j]);
         g.arc(this.sx[j], this.sy[j], r, 0, TAU);
       }
       g.fill();
     }
-    g.globalCompositeOperation = 'source-over';
   };
 
   ParticleField.prototype._bind = function () {
@@ -607,7 +627,7 @@
   }
 
   var api = {
-    COUNT: N, ORDER: ORDER, formations: F, identity: identity,
+    COUNT: N, ORDER: ORDER, formations: F, identity: identity, hash: hash, clamp: clamp, smoothstep: smoothstep, hexToRgb: hexToRgb,
     ParticleField: ParticleField, formationToSVG: formationToSVG,
     clearTextCache: function () { textCache = null; },
     paletteFromCSS: paletteFromCSS, DEFAULT_PALETTE: DEFAULT_PALETTE, defaultLayout: defaultLayout

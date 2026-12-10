@@ -49,6 +49,10 @@ Once on the same domain, change the absolute `https://humanitysetsthepace.nation
 
 **Do not rebuild these forms in custom HTML.** Keep NationBuilder’s own signup and volunteer form templates (`pages_show_signup.html` and similar), so consent text, list subscriptions, “keep private” options and anti-spam stay intact. Restyle them with the same CSS tokens instead: `.btn`, `.card` and the type tokens can be applied to NationBuilder’s form markup.
 
+### Prototype forms → NationBuilder forms
+
+The inner pages contain prototype forms (`form[data-prototype]`) that never submit. When porting, **replace each one with the page’s NationBuilder form tags** (signup, volunteer). Keep the wrapper classes (`.form-card`, `.field`, `.field-row`, `.check`, `.consent`, `.btn btn--ink`) so the styling carries over. NationBuilder adds its own hidden fields (including the unlabelled “email code” spam field), so don’t copy those from the live markup by hand. Remove the `data-prototype` attribute and the `.proto-note` / `.form-status` elements.
+
 ## 4. Editable content
 
 To let staff edit copy without touching code:
@@ -86,6 +90,6 @@ To let staff edit copy without touching code:
     </section>
     {% comment %} …remaining scenes, copied from index.html… {% endcomment %}
   </div>
-  {% comment %} stage-controls markup from index.html {% endcomment %}
+  {% comment %} floating-cta markup (Join the campaign + pause icon) from index.html {% endcomment %}
 </section>
 ```
