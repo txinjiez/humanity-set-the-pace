@@ -1,12 +1,12 @@
 <!DOCTYPE html>
-<html lang="en-GB">
+<html lang="en-GB" class="theme-dawn">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Humanity Sets the Pace — A Global Citizens’ Assembly on AI</title>
   <meta name="description" content="A campaign for a standing Global Citizens’ Assembly on AI: 1,000 people chosen by lot from around the world, proposed to help set the purposes and limits of powerful AI.">
   <meta name="theme-color" content="#080E1C">
-  <link rel="icon" href="assets/logos/e-favicon.svg" type="image/svg+xml" id="favicon">
+  <link rel="icon" href="assets/logos/a-tab.svg" type="image/svg+xml" id="favicon">
   <link rel="preload" href="assets/fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="styles.css">
@@ -25,109 +25,72 @@
       <li><a href="#problem">The problem</a></li>
       <li><a href="#proposal">The proposal</a></li>
       <li><a href="#how">How it would work</a></li>
-      <li><a href="#status">What’s proposed</a></li>
-      <li><a href="brand-lab.html">Brand lab</a></li>
+      <li><a href="login.html">Sign in</a></li>
     </ul>
-    <a class="btn btn--primary" href="https://humanitysetsthepace.nationbuilder.com/join">Join the campaign</a>
+    <a class="btn btn--primary" href="join.html">Join the campaign</a>
   </nav>
 </header>
 
 <main id="main">
   <!-- ============ The story: one persistent field of 1,000 particles ============ -->
   <section class="story" aria-label="The case for a Global Citizens’ Assembly on AI">
-    <div class="stage" aria-hidden="true">
+    <div class="stage sky" aria-hidden="true">
+      <div class="sky__day"></div>
+      <div class="sky__dawn"></div>
       <div class="stage__grid"></div>
-      <img class="stage__fallback" src="assets/illustrations/sphere.svg" alt="" width="1200" height="800">
+      <img class="stage__fallback" src="assets/illustrations/globe.svg" alt="" width="1200" height="800">
       <canvas id="field"></canvas>
     </div>
 
     <div class="steps">
       <!-- Scene 1 — Humanity -->
-      <section class="step step--hero" id="humanity" data-formation="sphere" aria-labelledby="h-hero">
+      <section class="step step--hero" id="humanity" data-dawn=".55" data-formation="globe" aria-labelledby="h-hero">
         <div class="hero">
           <p class="eyebrow">A campaign for a standing Global Citizens’ Assembly on AI</p>
           <h1 id="h-hero"><span class="line">Humanity</span> <span class="line">Sets the Pace.</span></h1>
           <p class="lead">The future of AI belongs to all of us.</p>
           <!-- <p class="sub">The people who will live with frontier AI deserve a voice in its future.</p> -->
           <div class="btn-row">
-            <a class="btn btn--primary" href="https://humanitysetsthepace.nationbuilder.com/join">Join the campaign</a>
+            <a class="btn btn--primary" href="join.html">Join the campaign</a>
             <a class="btn btn--ghost" href="#proposal">Read the proposal</a>
           </div>
-          <p class="hero__meta">Global petition planned for January 2027</p>
         </div>
       </section>
 
       <!-- Scene 2 — The problem -->
-      <section class="step" id="problem" data-scene="problem" data-formation="trajectories" aria-labelledby="h-problem">
+      <section class="step" id="problem" data-scene="problem" data-dawn=".18" data-formation="trajectories" aria-labelledby="h-problem">
         <div class="card">
-          <p class="eyebrow"><span>02 · The problem</span><span>Illustration, not data</span></p>
           <h2 id="h-problem">Frontier AI is moving fast. Who decides how fast?</h2>
-          <p>Frontier AI is advancing quickly. Its effects on jobs and daily life could be far-reaching, and powerful systems could pose risks to society as a whole.</p>
+          <p>Frontier AI is advancing quickly. Its effects on daily life could be far-reaching, and powerful systems could pose risks to society as a whole.</p>
           <p class="strong">Yet a small number of developers and governments decide how fast to move and what safeguards to use. The billions of people who will live with the results have little say.</p>
         </div>
       </section>
 
-      <section class="step" data-scene="problem" data-formation="trajectories" aria-labelledby="h-race">
+      <section class="step" data-scene="problem" data-dawn=".28" data-formation="trajectories" aria-labelledby="h-race">
         <div class="card">
-          <p class="eyebrow"><span>02 · Coordination</span><span>Illustration, not data</span></p>
-          <h2 id="h-race">A race no one can slow down alone</h2>
-          <p>Leaders of some frontier labs have said publicly that the pace may be too fast. But each lab, and each country, fears that holding back would hand rivals an advantage.</p>
-          <p>Political scientist Hélène Landemore and Audrey Tang, Taiwan’s first minister of digital affairs, describe this as a <em>stag hunt</em>. Everyone does better by moving together, but only if they can trust that the others will hold back too.</p>
-          <blockquote>
-            <p>“The way out of a stag hunt is not coercion but an assurance mechanism.”</p>
-            <cite>Landemore &amp; Tang, <a href="https://www.noemamag.com/let-the-people-decide-the-pace-of-frontier-ai/" class="ext">Noema, 2026</a></cite>
-          </blockquote>
-        </div>
-      </section>
-
-      <section class="step" data-scene="problem" data-formation="sphere" aria-labelledby="h-witness">
-        <div class="card">
-          <p class="eyebrow"><span>02 · Legitimacy</span></p>
-          <h2 id="h-witness">Accountability needs a witness no one controls</h2>
-          <p>Under today’s arrangements, labs largely define their own risk thresholds and choose their own evaluators. International bodies are made up of nation-states caught in the same rivalries.</p>
-          <p class="strong">The essay argues that humanity itself has the strongest claim to judge. Everyone has a stake in how powerful AI is built.</p>
-          <blockquote>
-            <p>“Evidence changes what the hunters believe about one another only when it flows to someone none of them controls”</p>
-            <cite>Landemore &amp; Tang, Noema, 2026</cite>
-          </blockquote>
+          <h2 id="h-race">A different way forward</h2>
+          <p class="strong">In <a href="https://www.noemamag.com/let-the-people-decide-the-pace-of-frontier-ai/" class="ext" target="_blank" rel="noopener">“Let the People Set the Pace of Frontier AI”</a>, political scientist Hélène Landemore and Audrey Tang, Taiwan’s first minister of digital affairs, argue that humanity itself has the strongest claim to judge. Everyone has a stake in how powerful AI is built.</p>
         </div>
       </section>
 
       <!-- Scene 3 — The proposal -->
-      <section class="step" id="proposal" data-scene="proposal" data-formation="chamber" aria-labelledby="h-proposal">
+      <section class="step" id="proposal" data-scene="proposal" data-dawn=".5" data-formation="chamber" aria-labelledby="h-proposal">
         <div class="card">
-          <p class="eyebrow"><span>03 · The proposal</span></p>
-          <h2 id="h-proposal">A standing Global Citizens’ Assembly on AI</h2>
+          <h2 id="h-proposal">A Global Citizens’ Assembly on AI</h2>
           <p>Landemore and Tang propose an assembly of people chosen by lot from around the world. It would be independent of frontier AI labs and national governments. It would help set the purposes and limits of powerful AI.</p>
           <ul class="facts">
-            <li><span class="tag tag--proposed">Proposed</span> <strong>1,000 members</strong>, chosen by lot from every continent</li>
-            <li><span class="tag tag--proposed">Proposed</span> <strong>Standing:</strong> it would sit continuously rather than produce a single report</li>
-            <li><span class="tag tag--proposed">Proposed</span> <strong>Part-time, fixed terms</strong>, with a third of seats regularly redrawn by lot</li>
-            <li><span class="tag tag--proposed">Proposed</span> <strong>People rarely asked about AI</strong>, including the young, rural and unconnected, and people whose governments would not send them</li>
+            <li><strong>1,000 members</strong>, chosen by lot from every continent</li>
+            <li><strong>Standing:</strong> it would sit continuously rather than produce a single report</li>
+            <li><strong>Part-time, fixed terms</strong>, with a third of seats regularly redrawn by lot</li>
+            <li><strong>People rarely asked about AI</strong>, including the young, rural and unconnected, and people whose governments would not send them</li>
+            <li><strong>Public accountability:</strong> every recommendation would receive a public response from the responsible institution, explaining what it accepts, what it rejects, and why</li>
           </ul>
-          <p class="note">The authors chose the number 1,000 for its symbolism and visibility. They note that a few hundred members would be enough for a demographically representative sample.</p>
-        </div>
-      </section>
-
-      <section class="step" data-scene="proposal" data-formation="chamber" aria-labelledby="h-answer">
-        <div class="card">
-          <p class="eyebrow"><span>03 · A right to an answer</span></p>
-          <h2 id="h-answer">Every recommendation gets a public answer</h2>
-          <p><span class="tag tag--proposed">Proposed</span> Each recommendation would go to a named institution, such as a lab or a government. That institution would have to respond in public: what it accepts, what it rejects, and why. Law or an enforceable agreement would set this duty in advance.</p>
-          <div class="ask">
-            <p><span class="tag tag--campaign">Campaign ask</span><br><strong>Our concrete ask:</strong> frontier AI labs should publicly recognise the Assembly and commit to responding publicly to its recommendations. We are also seeking recognition from public institutions, so that regulators and lawmakers can draw on those recommendations.</p>
-          </div>
-          <blockquote>
-            <p>“Let the people be that witness: Give them a seat, a say in the terms and a right to an answer.”</p>
-            <cite>Landemore &amp; Tang, Noema, 2026</cite>
-          </blockquote>
         </div>
       </section>
 
       <!-- Scene 4 — How it would work -->
-      <section class="step" id="how" data-scene="how" data-formation="groups" aria-labelledby="h-how">
+      <section class="step" id="how" data-scene="how" data-dawn=".65" data-formation="groups" aria-labelledby="h-how">
         <div class="card">
-          <p class="eyebrow"><span>04 · How it would work</span><span><span class="tag tag--proposed">All proposed</span></span></p>
           <h2 id="h-how">Learning and deliberating in small groups</h2>
           <ol class="process">
             <li><b>Selection by lot</b><span class="d">Members drawn at random from around the world. The sampling method has not yet been specified.</span></li>
@@ -138,81 +101,36 @@
         </div>
       </section>
 
-      <section class="step" data-scene="how" data-formation="network" aria-labelledby="h-recs">
+      <section class="step" data-scene="how" data-dawn=".78" data-formation="network" aria-label="From evidence to public answers">
         <div class="card">
-          <p class="eyebrow"><span>04 · From conversation to accountability</span><span><span class="tag tag--proposed">All proposed</span></span></p>
-          <h2 id="h-recs">Evidence in, recommendations out</h2>
           <ol class="process" style="--start: 4">
             <li><b>Independent evaluation</b><span class="d">Labs would open their systems to evaluators vetted under rules the assembly sets. The findings would go to the assembly.</span></li>
             <li><b>Recommendations and public responses</b><span class="d">Named institutions respond publicly. Anyone can challenge a published refusal.</span></li>
             <li><b>Open to challenge</b><span class="d">Anyone outside the assembly would have a published route to challenge its selection and its findings.</span></li>
           </ol>
-          <p class="note"><span class="tag tag--open">Not yet specified</span><br>Term length and rotation schedule · how decisions are reached · budget · how the first cohort is drawn across countries · how labs and governments would formally recognise the assembly.</p>
-        </div>
-      </section>
-
-      <!-- Scene 5 — Collective intelligence -->
-      <section class="step" id="collective" data-scene="collective" data-formation="opinions" aria-labelledby="h-collective">
-        <div class="card">
-          <p class="eyebrow"><span>05 · Collective intelligence</span><span>Illustration, not data</span></p>
-          <h2 id="h-collective">Agreement without uniformity</h2>
-          <p>Deliberation doesn’t ask everyone to think alike. It looks for the common ground that different groups can stand on, and keeps real disagreements visible.</p>
-          <p><span class="tag tag--proposed">Proposed</span> AI tools could help translate, sort contributions and show where members agree and disagree. Members would keep the authority to judge those summaries, change the agenda and reject the machine’s account.</p>
-          <p class="note">In the animation, clusters stand for different viewpoints. The space between them fills as common ground grows, and no cluster disappears.</p>
-        </div>
-      </section>
-
-      <section class="step" data-scene="collective" data-formation="wave" aria-labelledby="h-pace">
-        <div class="card">
-          <p class="eyebrow"><span>05 · A shared pace</span></p>
-          <h2 id="h-pace">Moving together, at a pace we choose</h2>
-          <p>In the essay, the goal is a frontier that moves slowly enough to be made safe. Labs and countries could hold that pace together because each could trust the others to do the same.</p>
-          <blockquote>
-            <p>“The stag, here, is a frontier paced long enough to make safe …”</p>
-            <cite>Landemore &amp; Tang, Noema, 2026</cite>
-          </blockquote>
-          <p class="note" style="margin-top: var(--space-5)">To be precise: the essay does not give the assembly a formal power to halt AI development. Its proposed role is to help set purposes and limits, receive evaluators’ findings, and make recommendations that require a public answer.</p>
         </div>
       </section>
 
       <!-- Scene 6 — Get involved -->
-      <section class="step" data-scene="involve" data-formation="unified" aria-labelledby="h-coalition">
+      <section class="step" data-scene="involve" data-dawn=".92" data-formation="unified" aria-labelledby="h-coalition">
         <div class="card">
-          <p class="eyebrow"><span>06 · Where we are now</span><span><span class="tag tag--campaign">Campaign</span></span></p>
           <h2 id="h-coalition">Building the launch coalition</h2>
           <p>“A global petition will demonstrate the breadth of public support and bring together a coalition that can make the Assembly a reality.”</p>
-          <div class="stats">
-            <div class="stat"><b>100+</b><span>organisations supporting the petition</span></div>
-            <div class="stat"><b>Jan 2027</b><span>planned petition launch</span></div>
-          </div>
-          <p class="cite">Figures as stated on the campaign site, December 2026.</p>
         </div>
       </section>
 
-      <section class="step" data-scene="involve" data-formation="text" aria-labelledby="h-takepart">
+      <section class="step" data-scene="involve" data-dawn="1" data-formation="text" aria-labelledby="h-takepart">
         <div class="card">
-          <p class="eyebrow"><span>06 · Get involved</span></p>
           <h2 id="h-takepart">Choose how you want to take part</h2>
           <p>Every organisation, volunteer and supporter helps turn the idea into a public mandate.</p>
           <div class="btn-row">
             <a class="btn btn--ink" href="#get-involved">See ways to help</a>
-            <a class="btn btn--outline-ink" href="https://humanitysetsthepace.nationbuilder.com/join">Join the campaign</a>
+            <a class="btn btn--outline-ink" href="join.html">Join the campaign</a>
           </div>
         </div>
       </section>
     </div>
 
-    <div class="stage-controls" id="stage-controls" role="group" aria-label="Animation controls">
-      <span class="stage-controls__note">1,000 particles · one per proposed seat · illustrative, not real people</span>
-      <div style="position:relative">
-        <button class="ctrl" type="button" id="formation-toggle" aria-expanded="false" aria-controls="formation-menu">Formations</button>
-        <div class="formation-menu" id="formation-menu" hidden>
-          <p>Explore the formations. Scrolling takes control back.</p>
-          <ul id="formation-list"></ul>
-        </div>
-      </div>
-      <button class="ctrl" type="button" id="motion-toggle" aria-pressed="false">Pause motion</button>
-    </div>
   </section>
 
   <!-- ============ What is proposed vs. what exists ============
@@ -248,19 +166,17 @@
     </div>
   </section> -->
 
-  <section class="section on-light" id="precedents" aria-labelledby="h-precedents" style="padding-top: 0">
+  <section class="section section--precedents on-light" id="precedents" aria-labelledby="h-precedents">
     <div class="section__inner">
       <div class="section__head">
-        <p class="eyebrow"><span class="tag tag--exists">Exists</span> Precedents</p>
         <h2 id="h-precedents">Built on practice that already exists</h2>
-        <p>Randomly selected deliberative bodies are not new. The proposal builds on experience gathered around the world, including on AI itself.</p>
       </div>
       <ul class="precedents">
         <li><span class="yr">Worldwide</span><b>800+ deliberative bodies</b><p>convened worldwide, according to the OECD.</p></li>
         <li><span class="yr">2021</span><b>Global Assembly for COP26</b><p>100 people chosen by a worldwide lottery deliberated on climate ahead of the Glasgow summit.</p></li>
         <li><span class="yr">2022</span><b>Metaverse Community Forum</b><p>More than 6,300 people from 32 countries deliberated on bullying and harassment, with Stanford’s Deliberative Democracy Lab.</p></li>
-        <li><span class="yr">2023</span><b>Public input on AI principles</b><p>About 1,000 Americans helped draft principles for an AI model, run by Anthropic and the Collective Intelligence Project.</p></li>
-        <li><span class="yr">2024</span><b>Taiwan’s deliberation on AI</b><p>447 people deliberated online on AI and information integrity, convened by Taiwan’s Ministry of Digital Affairs.</p></li>
+        <li><span class="yr">2023</span><b>Collective Constitutional AI</b><p>About 1,000 Americans helped draft principles for an AI model, run by Anthropic and the Collective Intelligence Project.</p></li>
+        <li><span class="yr">2024</span><b>AI Alignment Assemblies</b><p>447 people deliberated online on AI and information integrity, convened by Taiwan’s Ministry of Digital Affairs.</p></li>
       </ul>
       <!-- <p class="source-note">These figures are as cited in Landemore &amp; Tang, “Let the People Set the Pace of Frontier AI,” Noema (2026). They have not been independently verified for this prototype.</p> -->
     </div>
@@ -270,8 +186,7 @@
   <section class="section on-light" id="get-involved" aria-labelledby="h-involve" style="border-top: 1px solid var(--rule-on-light)">
     <div class="section__inner">
       <div class="section__head">
-        <p class="eyebrow">How you can help</p>
-        <h2 id="h-involve">Choose how you want to take part</h2>
+        <h2 id="h-involve">How you can help</h2>
         <p>Every organisation, volunteer and supporter helps turn the idea into a public mandate.</p>
       </div>
       <ul class="ways">
@@ -283,9 +198,8 @@
             <li>Sign the petition in January 2027</li>
             <li>Invite your community to sign</li>
             <li>Publish a social media post in support</li>
-            <li>Optionally, appear on the petition</li>
           </ul>
-          <a class="btn btn--ink" href="https://humanitysetsthepace.nationbuilder.com/first-signatory-organisation">Register my organisation</a>
+          <a class="btn btn--ink" href="first-signatory-organisation.html">Register my organisation</a>
         </li>
         <li class="way">
           <span class="way__n">02</span>
@@ -296,7 +210,7 @@
             <li>Press relations and outreach</li>
             <li>Events, operations, technology and more</li>
           </ul>
-          <a class="btn btn--ink" href="https://humanitysetsthepace.nationbuilder.com/volunteer-for-the-campaign">Become a volunteer</a>
+          <a class="btn btn--ink" href="volunteer-for-the-campaign.html">Become a volunteer</a>
         </li>
         <li class="way">
           <span class="way__n">03</span>
@@ -307,18 +221,21 @@
             <li>Invite five friends or colleagues</li>
             <li>Share the campaign</li>
           </ul>
-          <a class="btn btn--ink" href="https://humanitysetsthepace.nationbuilder.com/support-the-campaign">Join as a supporter</a>
+          <a class="btn btn--ink" href="support-the-campaign.html">Join as a supporter</a>
         </li>
       </ul>
-      <div class="involve-foot">
-        <div>
-          <p style="margin:0">The campaign is led by</p>
-          <ul class="leads">
-            <li>Democracy R&amp;D</li><li>Sortition Foundation</li><li>Stanford Deliberative Democracy Lab</li>
-            <li>ISWE Foundation</li><li>Humanity AI</li><li>Connected by Data</li>
-          </ul>
-        </div>
-        <p style="margin:0; max-width: 26rem">These buttons open the campaign’s existing sign-up pages. This prototype collects no data. Already registered? <a href="https://humanitysetsthepace.nationbuilder.com/login">Sign in</a>.</p>
+      <div class="partners" aria-labelledby="h-partners">
+        <h3 class="partners__title" id="h-partners">The campaign is led by</h3>
+        <!-- Logos come from each organisation's own website (December 2026). Humanity AI is set in type,
+             in its brand navy and green, from the logo the campaign supplied. -->
+        <ul class="partners__grid">
+            <li class="partner"><a href="https://democracyrd.org/" target="_blank" rel="noopener" aria-label="Democracy R&amp;D (opens in a new tab)"><img src="assets/partners/democracy-rd.png" alt="Democracy R&amp;D" loading="lazy" decoding="async"></a></li>
+            <li class="partner"><a href="https://www.sortitionfoundation.org/" target="_blank" rel="noopener" aria-label="Sortition Foundation (opens in a new tab)"><img src="assets/partners/sortition-foundation.svg" alt="Sortition Foundation" loading="lazy" decoding="async"></a></li>
+            <li class="partner"><a href="https://deliberation.stanford.edu/" target="_blank" rel="noopener" aria-label="Stanford Deliberative Democracy Lab (opens in a new tab)"><img src="assets/partners/stanford-ddl.png" alt="Stanford Deliberative Democracy Lab" loading="lazy" decoding="async"></a></li>
+            <li class="partner"><a href="https://www.iswe.org/" target="_blank" rel="noopener" aria-label="ISWE Foundation (opens in a new tab)"><img class="partner__logo--tall" src="assets/partners/iswe-foundation.png" alt="ISWE Foundation" loading="lazy" decoding="async"></a></li>
+            <li class="partner"><a href="https://humanityai.ai/" target="_blank" rel="noopener" aria-label="Humanity AI (opens in a new tab)"><span class="partner__wordmark" aria-hidden="true">HUMANITY <span class="partner__wordmark-ai">AI</span></span></a></li>
+            <li class="partner"><a href="https://connectedbydata.org/" target="_blank" rel="noopener" aria-label="Connected by Data (opens in a new tab)"><img class="partner__logo--block" src="assets/partners/connected-by-data.png" alt="Connected by Data" loading="lazy" decoding="async"></a></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -338,17 +255,24 @@
   </section>
 </main> -->
 
+<div class="floating-cta" id="floating-cta">
+  <button class="ctrl ctrl--icon" type="button" id="motion-toggle" aria-pressed="false" aria-label="Pause motion" title="Pause motion" hidden></button>
+  <a class="btn btn--dawn" href="join.html">Join the campaign</a>
+</div>
+
 <footer class="site-footer">
   <div class="site-footer__inner">
     <p class="site-footer__tagline">Together, we can ensure humanity sets the pace of AI.</p>
     <div class="site-footer__meta">
-      <p><span class="prototype-flag">Prototype</span>This is a design prototype for review, not the official campaign site. The 1,000 animated particles stand for the proposed seats. They are illustrative and do not represent real people or data.</p>
-      <p><a href="brand-lab.html">Brand lab</a> · <a href="#top">Back to top</a></p>
+      <p>© 2026 Humanity Sets the Pace</p>
+      <p><a href="#top">Back to top</a></p>
     </div>
   </div>
 </footer>
 
 <script src="particles.js"></script>
+<script src="honeycomb.js"></script>
+<script>window.HSTP_CONFIG = { logo: 'A', palette: 'planetary', type: 'grotesk' };</script>
 <script src="logos.js"></script>
 <script src="main.js"></script>
 </body>

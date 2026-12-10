@@ -50,24 +50,31 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const report = [];
   for (const vp of VIEWPORTS) {
     await send('Emulation.setDeviceMetricsOverride', { width: vp.width, height: vp.height, deviceScaleFactor: vp.dpr, mobile: vp.mobile });
-    for (const pg of ['index.html', 'brand-lab.html']) {
+    for (const pg of (process.env.PAGES || 'index.html,brand-lab.html').split(',')) {
       await send('Page.navigate', { url: `${BASE}/${pg}` });
       await sleep(1800);
       const info = (await evaluate(`({ overflow: document.documentElement.scrollWidth - innerWidth, steps: document.querySelectorAll('.step').length, h: document.documentElement.scrollHeight })`)) || { overflow: '?', steps: 0, h: '?' };
       report.push(`${vp.name} ${pg}: horizontal overflow ${info.overflow}px, height ${info.h}`);
-      if (pg === 'index.html') {
+      if (pg.startsWith('index')) {
         for (let s = 0; s < info.steps; s++) {
           await evaluate(`(() => { const st = document.querySelectorAll('.step')[${s}]; window.scrollTo(0, st.offsetTop + st.offsetHeight * 0.5 - innerHeight * 0.5 + (innerWidth < 960 && ${s} > 0 ? innerHeight * 0.25 : 0)); })()`);
           await sleep(3400);
           const shot = await send('Page.captureScreenshot', { format: 'png' });
           if (!shot.result) { logs.push(`no screenshot ${vp.name} step ${s}`); continue; }
-          fs.writeFileSync(path.join(OUT, `${vp.name}-step${String(s).padStart(2, '0')}.png`), Buffer.from(shot.result.data, 'base64'));
+          fs.writeFileSync(path.join(OUT, `${vp.name}-${pg.replace('.html', '')}-step${String(s).padStart(2, '0')}.png`), Buffer.from(shot.result.data, 'base64'));
         }
         for (const sec of ['status', 'precedents', 'get-involved']) {
           await evaluate(`document.getElementById('${sec}').scrollIntoView()`); await sleep(500);
           const shot = await send('Page.captureScreenshot', { format: 'png' });
           if (!shot.result) continue;
           fs.writeFileSync(path.join(OUT, `${vp.name}-${sec}.png`), Buffer.from(shot.result.data, 'base64'));
+        }
+      } else if (!pg.startsWith('brand-lab')) {
+        const H = (await evaluate('document.documentElement.scrollHeight')) || 2000;
+        for (const [k, y] of [['top', 0], ['mid', Math.round(H * 0.38)], ['end', H]]) {
+          await evaluate(`window.scrollTo(0, ${y})`); await sleep(k === 'top' ? 2600 : 700);
+          const shot = await send('Page.captureScreenshot', { format: 'png' });
+          if (shot.result) fs.writeFileSync(path.join(OUT, `${vp.name}-${pg.replace('.html', '')}-${k}.png`), Buffer.from(shot.result.data, 'base64'));
         }
       } else {
         for (const sec of ['logos', 'logo-detail', 'palettes', 'type', 'formations']) {

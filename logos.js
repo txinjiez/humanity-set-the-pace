@@ -163,6 +163,11 @@
     var m = MARKS[id], s = SCHEMES[scheme] || SCHEMES.dark, bg = opts.background ? s.bg : null, font = opts.font || DEFAULT_FONT;
     var title = NAME + ' — concept ' + id + ': ' + m.name + ' (' + layout + ', ' + scheme + ')';
     if (layout === 'mark') return wrap('0 0 100 100', m.draw(s, !!opts.small), title, bg);
+    if (layout === 'tab') {
+      // Browser-tab icon: the mark itself, no tile. Light-coloured parts switch to ink on light tab bars.
+      var body = m.draw(s, true).replace(new RegExp('fill="' + s.fg + '"', 'g'), 'class="fg"');
+      return wrap('0 0 100 100', '<style>.fg{fill:' + SCHEMES.light.fg + '}@media (prefers-color-scheme:dark){.fg{fill:' + s.fg + '}}</style>' + body, title, null);
+    }
     if (layout === 'favicon') {
       return wrap('0 0 100 100', (bg === null && opts.tile !== false ? '<rect width="100" height="100" rx="22" fill="' + s.bg + '"/>' : '') +
         '<g transform="translate(6 6) scale(.88)">' + m.draw(s, true) + '</g>', title, bg);

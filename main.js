@@ -32,7 +32,7 @@
       var svg = el.querySelector('svg'); if (svg) svg.setAttribute('aria-hidden', 'true');
     });
     var fav = document.getElementById('favicon');
-    if (fav) fav.href = 'data:image/svg+xml,' + encodeURIComponent(L.render(CONFIG.logo, 'favicon', 'dark'));
+    if (fav) fav.href = 'data:image/svg+xml,' + encodeURIComponent(L.render(CONFIG.logo, 'tab', 'dark'));
   }
 
   /* ---------- header ---------- */
@@ -52,96 +52,156 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('is-open')) { setNav(false); toggle.focus(); } });
   }
 
-  /* ---------- particle field ---------- */
-  var canvas = document.getElementById('field');
-  var fallback = document.querySelector('.stage__fallback');
-  var steps = [].slice.call(document.querySelectorAll('.step[data-formation]'));
-  var controls = document.getElementById('stage-controls');
   var mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var userPaused = false, manual = null, field = null, current = 'sphere';
-
-  var canvasOK = !!(canvas && canvas.getContext && canvas.getContext('2d') && window.HSTP);
-  if (canvasOK) {
-    try {
-      doc.classList.add('canvas-ok');
-      field = new HSTP.ParticleField(canvas, {
-        palette: HSTP.paletteFromCSS(),
-        reducedMotion: mq.matches,
-        font: getComputedStyle(doc).getPropertyValue('--font-display')
-      });
-    } catch (err) {
-      doc.classList.remove('canvas-ok'); field = null; canvasOK = false;
-      if (window.console) console.warn('[HSTP] particle field unavailable; showing static fallback.', err);
-    }
-  }
+  var FieldClass = window.HSTP ? (HSTP.FieldClass || HSTP.ParticleField) : null;
   if (!mq.matches) doc.classList.add('motion-ok');
 
-  function show(name) {
-    current = name;
-    if (field) field.setFormation(name);
-    else if (fallback) fallback.src = 'assets/illustrations/' + name + '.svg';   // static fallback per formation
-    markMenu();
-  }
+  /* ---------- dawn: the sky brightens as the story moves toward its close ---------- */
+  function setDawn(v) { if (v != null && v !== '') doc.style.setProperty('--dawn', v); }
 
-  // Re-sample the lettering once web fonts are ready.
-  if (document.fonts && document.fonts.ready && field) {
-    document.fonts.ready.then(function () { if (HSTP.clearTextCache) HSTP.clearTextCache(); if (current === 'text') field.setFormation('text', { force: true }); });
-  }
+  /* ---------- story (homepages) ---------- */
+  var canvas = document.getElementById('field');
+  var steps = [].slice.call(document.querySelectorAll('.step[data-formation]'));
+  var field = null, current = null;
+  if (canvas && steps.length) initStory();
 
-  /* Scroll-driven scenes: whichever step crosses the middle band is active. */
-  if ('IntersectionObserver' in window && steps.length) {
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (en) {
-        if (!en.isIntersecting) return;
-        steps.forEach(function (s) { s.classList.toggle('is-active', s === en.target); });
-        manual = null;
-        show(en.target.getAttribute('data-formation'));
+  function initStory() {
+    var fallback = document.querySelector('.stage__fallback');
+    var controls = document.getElementById('stage-controls') || document.getElementById('floating-cta');
+    var userPaused = false;
+    current = steps[0].getAttribute('data-formation');
+    setDawn(steps[0].getAttribute('data-dawn'));
+
+    if (FieldClass && canvas.getContext && canvas.getContext('2d')) {
+      try {
+        doc.classList.add('canvas-ok');
+        field = new FieldClass(canvas, {
+          palette: HSTP.paletteFromCSS(),
+          reducedMotion: mq.matches,
+          formation: current,                                  // start already assembled (the globe spins in)
+          font: getComputedStyle(doc).getPropertyValue('--font-display')
+          // No drag handle: the globe turns on its own. Pass handle/hint elements to re-enable dragging.
+        });
+      } catch (err) {
+        doc.classList.remove('canvas-ok'); field = null;
+        if (window.console) console.warn('[HSTP] particle field unavailable; showing static fallback.', err);
+      }
+    }
+
+    var spinBtn = document.getElementById('spin-globe');
+    function show(name) {
+      current = name;
+      if (field) field.setFormation(name);
+      else if (fallback) fallback.src = 'assets/illustrations/' + name + '.svg';   // static fallback per formation
+      if (spinBtn) spinBtn.hidden = !(field && HSTP.formations[name] && HSTP.formations[name].surface);
+      markMenu();
+    }
+    if (spinBtn) {
+      spinBtn.hidden = !(field && field.globeActive && field.globeActive());
+      spinBtn.addEventListener('click', function () { field.spinGlobe(); });
+    }
+
+    // Re-sample the lettering once web fonts are ready.
+    if (document.fonts && document.fonts.ready && field) {
+      document.fonts.ready.then(function () { if (HSTP.clearTextCache) HSTP.clearTextCache(); if (current === 'text') field.setFormation('text', { force: true }); });
+    }
+
+    /* Scroll-driven scenes: whichever step crosses the middle band is active. */
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (!en.isIntersecting) return;
+          steps.forEach(function (st) { st.classList.toggle('is-active', st === en.target); });
+          if (controls) controls.classList.toggle('on-hero', en.target.classList.contains('step--hero'));
+          setDawn(en.target.getAttribute('data-dawn'));
+          show(en.target.getAttribute('data-formation'));
+        });
+      }, { rootMargin: '-45% 0px -45% 0px' });
+      steps.forEach(function (st) { io.observe(st); });
+      var story = document.querySelector('.story');
+      if (controls && story) new IntersectionObserver(function (en) {
+        controls.classList.toggle('is-visible', en[0].isIntersecting && en[0].intersectionRatio > 0.02);
+      }, { threshold: [0, 0.02, 0.2] }).observe(story);
+    } else steps.forEach(function (st) { st.classList.add('is-active'); });
+
+    /* controls */
+    var motionBtn = document.getElementById('motion-toggle');
+    var menuBtn = document.getElementById('formation-toggle');
+    var menu = document.getElementById('formation-menu');
+    var list = document.getElementById('formation-list');
+    function syncMotion() {
+      var reduced = mq.matches;
+      if (motionBtn && motionBtn.classList.contains('ctrl--icon')) {
+        // Compact icon button: hidden when nothing moves (reduced motion).
+        var label = userPaused ? 'Play motion' : 'Pause motion';
+        motionBtn.hidden = !field || reduced;
+        motionBtn.setAttribute('aria-pressed', String(userPaused));
+        motionBtn.setAttribute('aria-label', label); motionBtn.title = label;
+        motionBtn.innerHTML = userPaused
+          ? '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>'
+          : '<svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5h2.8v11H4zM9.2 2.5H12v11H9.2z" fill="currentColor"/></svg>';
+      } else if (motionBtn) {
+        motionBtn.hidden = !field;
+        motionBtn.setAttribute('aria-pressed', String(userPaused));
+        motionBtn.textContent = reduced ? 'Motion reduced' : userPaused ? 'Play motion' : 'Pause motion';
+        motionBtn.disabled = reduced;
+      }
+      if (field) { field.setReducedMotion(reduced); if (!reduced) field.setPaused(userPaused); }
+      doc.classList.toggle('motion-ok', !reduced);
+    }
+    if (motionBtn) motionBtn.addEventListener('click', function () { userPaused = !userPaused; syncMotion(); });
+    if (mq.addEventListener) mq.addEventListener('change', syncMotion); else if (mq.addListener) mq.addListener(syncMotion);
+    syncMotion();
+
+    if (window.HSTP && list) {
+      HSTP.ORDER.forEach(function (name) {
+        var li = document.createElement('li'), b = document.createElement('button');
+        b.type = 'button'; b.textContent = HSTP.formations[name].label; b.dataset.name = name;
+        b.addEventListener('click', function () { show(name); });
+        li.appendChild(b); list.appendChild(li);
       });
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    steps.forEach(function (s) { io.observe(s); });
-
-    var story = document.querySelector('.story');
-    new IntersectionObserver(function (en) {
-      controls.classList.toggle('is-visible', en[0].isIntersecting && en[0].intersectionRatio > 0.02);
-    }, { threshold: [0, 0.02, 0.2] }).observe(story);
-  } else steps.forEach(function (s) { s.classList.add('is-active'); });
-
-  /* ---------- controls ---------- */
-  var motionBtn = document.getElementById('motion-toggle');
-  var menuBtn = document.getElementById('formation-toggle');
-  var menu = document.getElementById('formation-menu');
-  var list = document.getElementById('formation-list');
-
-  function syncMotion() {
-    var reduced = mq.matches;
-    motionBtn.hidden = !field;
-    motionBtn.setAttribute('aria-pressed', String(userPaused));
-    motionBtn.textContent = reduced ? 'Motion reduced' : userPaused ? 'Play motion' : 'Pause motion';
-    motionBtn.disabled = reduced;
-    if (field) { field.setReducedMotion(reduced); if (!reduced) field.setPaused(userPaused); }
-    doc.classList.toggle('motion-ok', !reduced);
+    }
+    function markMenu() {
+      if (!list) return;
+      list.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.name === current)); });
+    }
+    markMenu();
+    if (menuBtn && menu) {
+      var setMenu = function (open) { menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); };
+      menuBtn.addEventListener('click', function () { setMenu(menu.hidden); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
+      document.addEventListener('click', function (e) { if (!menu.hidden && !e.target.closest('#stage-controls')) setMenu(false); });
+    }
+    window.HSTP_PAGE = { config: CONFIG, field: field, show: show };
   }
-  motionBtn.addEventListener('click', function () { userPaused = !userPaused; syncMotion(); });
-  if (mq.addEventListener) mq.addEventListener('change', syncMotion); else if (mq.addListener) mq.addListener(syncMotion);
-  syncMotion();
 
-  if (window.HSTP && list) {
-    HSTP.ORDER.forEach(function (name) {
-      var li = document.createElement('li'), b = document.createElement('button');
-      b.type = 'button'; b.textContent = HSTP.formations[name].label; b.dataset.name = name;
-      b.addEventListener('click', function () { manual = name; show(name); });
-      li.appendChild(b); list.appendChild(li);
+  /* ---------- inner pages: a single formation in the hero ---------- */
+  document.querySelectorAll('canvas.hero-art[data-formation]').forEach(function (c) {
+    var wrap = c.parentNode, name = c.getAttribute('data-formation');
+    if (!FieldClass || !c.getContext || !c.getContext('2d') || !HSTP.formations[name]) return;
+    try {
+      var f = new FieldClass(c, {
+        palette: HSTP.paletteFromCSS(), reducedMotion: mq.matches, formation: name, sizeScale: 1.1,
+        font: getComputedStyle(doc).getPropertyValue('--font-display'),
+        layout: function (w, h) { var sc = Math.min(w / 2.3, h / 2.15); return { cx: w / 2, cy: h / 2, scale: sc, ax: w / 2 / sc * 0.92, ay: h / 2 / sc * 0.92 }; }
+      });
+      wrap.classList.add('canvas-ok');
+      if (mq.addEventListener) mq.addEventListener('change', function () { f.setReducedMotion(mq.matches); });
+    } catch (err) { if (window.console) console.warn('[HSTP] hero art unavailable.', err); }
+  });
+  if (document.querySelector('[data-dawn-page]')) setDawn(document.querySelector('[data-dawn-page]').getAttribute('data-dawn-page'));
+
+  /* ---------- prototype forms: never submit anywhere ---------- */
+  document.querySelectorAll('form[data-prototype]').forEach(function (form) {
+    var btn = form.querySelector('[type="submit"]'), note = form.querySelector('.form-status');
+    if (btn) btn.disabled = false;                             // disabled in the HTML, so nothing can submit without JS
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!form.reportValidity()) return;
+      if (note) {
+        note.textContent = 'Prototype only: nothing was sent or stored. On the live site, this is the campaign’s own NationBuilder form.';
+        note.classList.add('is-shown');
+      }
     });
-  }
-  function markMenu() {
-    if (!list) return;
-    list.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.name === current)); });
-  }
-  function setMenu(open) { menu.hidden = !open; menuBtn.setAttribute('aria-expanded', String(open)); }
-  menuBtn.addEventListener('click', function () { setMenu(menu.hidden); });
-  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !menu.hidden) { setMenu(false); menuBtn.focus(); } });
-  document.addEventListener('click', function (e) { if (!menu.hidden && !e.target.closest('#stage-controls')) setMenu(false); });
-
-  // Expose for debugging and the brand lab.
-  window.HSTP_PAGE = { config: CONFIG, field: field, show: show };
+  });
 })();
