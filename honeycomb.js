@@ -209,7 +209,7 @@
   HoneycombField.prototype.setFormation = function (name, o) {
     if (F[name] && name !== this.name) this.prevName = this.name;
     H.ParticleField.prototype.setFormation.call(this, name, o);
-    if (F[name]) this.pointerEnabled = this.pointerPref && !F[name].surface;   // no hover-scatter on the globe
+    if (F[name]) this.pointerEnabled = this.pointerPref && !F[name].surface;   // no hover-scatter on the globe: it is draggable instead
   };
   HoneycombField.prototype._ctx = function () {
     var c = H.ParticleField.prototype._ctx.call(this); c.reduced = this.reduced; return c;

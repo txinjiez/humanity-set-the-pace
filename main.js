@@ -79,8 +79,8 @@
           palette: HSTP.paletteFromCSS(),
           reducedMotion: mq.matches,
           formation: current,                                  // start already assembled (the globe spins in)
-          font: getComputedStyle(doc).getPropertyValue('--font-display')
-          // No drag handle: the globe turns on its own. Pass handle/hint elements to re-enable dragging.
+          font: getComputedStyle(doc).getPropertyValue('--font-display'),
+          handle: document.querySelector('.stage .globe-handle')   // draggable globe (no visible hint text)
         });
       } catch (err) {
         doc.classList.remove('canvas-ok'); field = null;
@@ -183,6 +183,7 @@
       var f = new FieldClass(c, {
         palette: HSTP.paletteFromCSS(), reducedMotion: mq.matches, formation: name, sizeScale: 1.1,
         font: getComputedStyle(doc).getPropertyValue('--font-display'),
+        handle: wrap.querySelector('.globe-handle'),
         layout: function (w, h) { var sc = Math.min(w / 2.3, h / 2.15); return { cx: w / 2, cy: h / 2, scale: sc, ax: w / 2 / sc * 0.92, ay: h / 2 / sc * 0.92 }; }
       });
       wrap.classList.add('canvas-ok');
